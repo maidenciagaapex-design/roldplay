@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>อโยธยาแกรนด์โรลเพลย์ - เวอร์ชันสมบูรณ์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Krub:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Krub', 'sans-serif'],
+                        serap: ['Chonburi', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { 
+            background-color: #F3E9DD; 
+            color: #4A3525; 
+            font-family: 'Krub', sans-serif;
+        }
+        
+        .font-header { font-family: 'Chonburi', serif; }
+        .chat-text-large { font-size: 1.05rem; }
+        
+        .popup-container {
+            background-color: white;
+            border-radius: 2.5rem;
+            border: 4px solid #E6D5B8;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            max-width: 90%;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .popup-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 2px solid #F3E9DD;
+            background-color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .popup-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .custom-scroll::-webkit-scrollbar { width: 8px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background-color: #D2B48C; border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-track { background-color: #F3E9DD; }
+
+        @keyframes discord-shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        @keyframes ig-glow {
+            0%, 100% { filter: drop-shadow(0 0 3px var(--glow-color)); }
+            50% { filter: drop-shadow(0 0 8px var(--glow-color)); }
+        }
+
+        .text-clip-gradient {
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            display: inline-block;
+        }
+
+        .effect-shimmer {
+            background-size: 200% auto !important;
+            animation: discord-shimmer 3s linear infinite;
+            font-weight: 700;
+        }
+        .effect-sparkle {
+            background-size: 200% auto !important;
+            animation: discord-shimmer 2.5s linear infinite, ig-glow 2s ease-in-out infinite;
+            font-weight: 800;
+        }
+
+        .rank-12 { --glow-color: rgba(245,158,11,0.8); background: linear-gradient(90deg, #D97706, #FBBF24, #D97706); }
+        .rank-11 { --glow-color: rgba(107,33,168,0.8); background: linear-gradient(90deg, #6B21A8, #A855F7, #6B21A8); }
+        .rank-10 { --glow-color: rgba(30,58,138,0.8); background: linear-gradient(90deg, #1E3A8A, #3B82F6, #1E3A8A); }
+        .rank-9  { --glow-color: rgba(153,27,27,0.8); background: linear-gradient(90deg, #B91C1C, #F43F5E, #B91C1C); }
+        .rank-8  { background: linear-gradient(90deg, #B45309, #F59E0B, #B45309); }
+        .rank-7  { background: linear-gradient(90deg, #4B5563, #9CA3AF, #4B5563); }
+        .rank-6  { background: linear-gradient(90deg, #374151, #6B7280, #374151); }
+        .rank-5  { background: linear-gradient(90deg, #92400E, #D97706, #92400E); }
+        .rank-4  { background: linear-gradient(90deg, #1E3A8A, #60A5FA, #1E3A8A); }
+        .rank-3  { background: linear-gradient(90deg, #B45309, #FCD34D, #B45309); }
+        .rank-2  { background: linear-gradient(90deg, #166534, #4ADE80, #166534); }
+        .rank-1  { background: linear-gradient(90deg, #78350F, #D97706, #78350F); }
+    </style>
+</head>
+<body class="h-screen flex flex-col items-center justify-start overflow-hidden m-0 p-0">
+
+    <div id="app-viewport" class="w-full h-full flex flex-col bg-[#F3E9DD] overflow-hidden relative">
+
+        <div id="screen-login" class="flex-1 flex flex-col justify-center items-center p-6" style="display: flex;">
+            <div class="bg-white p-10 rounded-3xl border-4 border-[#E6D5B8] max-w-md w-full text-center shadow-xl">
+                <img src="https://img2.pic.in.th/c9385d00-8601-413b-8fb4-4b7d38eb630d.md.png" alt="Logo" class="mx-auto max-h-32 mb-8 object-contain">
+                <p class="text-lg text-gray-700 mb-8 font-medium">กรุณายืนยันตัวตนเพื่อเข้าสวมบทบาทในพระนคร</p>
+                <button onclick="nextScreen('screen-login', 'screen-register')" class="w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-3 transition text-xl shadow-md">
+                    💬 เข้าสู่ระบบด้วย LINE
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-register" class="flex-1 flex flex-col justify-center items-center p-4 overflow-y-auto custom-scroll" style="display: none;">
+            <div class="bg-white p-8 rounded-3xl border-4 border-[#E6D5B8] max-w-lg w-full shadow-lg my-auto chat-text-large">
+                <h2 class="text-2xl font-bold text-amber-900 mb-5 font-header border-b-2 border-amber-100 pb-3">📜 ขึ้นทะเบียนประชากร</h2>
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-gray-800 mb-1.5 font-bold">รูปประจำตัว (Avatar)</label>
+                        <input type="file" accept="image/*" onchange="previewImage(this)" class="w-full text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-amber-100 file:text-amber-800 file:font-bold cursor-pointer">
+                        <img id="avatar-preview" src="" class="w-24 h-24 rounded-full object-cover mt-3 border-4 border-amber-300 hidden mx-auto shadow-md">
+                    </div>
+                    <div>
+                        <label class="block text-gray-800 mb-1.5 font-bold">ชื่อตัวละครในพระนคร</label>
+                        <input type="text" id="reg-name" value="ไอ้มั่น" class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-gray-800 focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-gray-800 mb-1.5 font-bold">บทบรรยายตนเอง</label>
+                        <textarea id="reg-bio" rows="3" class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-gray-800 focus:outline-none focus:border-amber-400">บ่าวขยันขันแข็งแห่งทุ่งประลัย</textarea>
+                    </div>
+                    <button onclick="submitRegistration()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3.5 rounded-xl text-xl transition shadow-md mt-6">ส่งข้อมูลประชากร</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-pending" class="flex-1 flex flex-col justify-center items-center p-6 overflow-y-auto custom-scroll" style="display: none;">
+            <div class="bg-white p-8 rounded-3xl border-4 border-[#E6D5B8] max-w-md w-full text-center shadow-xl my-auto">
+                <div class="text-6xl mb-5 animate-bounce">⏳</div>
+                <h2 class="text-2xl font-bold text-amber-800 mb-3 font-header">สำนักพระราชวังกำลังพิจารณาคำขอสิทธิ์</h2>
+                <p class="text-lg text-gray-600 mb-8 font-medium">กรุณารอแอดมินตรวจสอบข้อมูลและอนุมัติผ่านระบบ</p>
+                <button onclick="approvePlayer()" class="w-full bg-red-100 hover:bg-red-200 border-2 border-red-300 text-red-800 py-3 rounded-xl font-bold transition chat-text-large">
+                    👑 จำลองเป็นแอดมิน (กดอนุมัติ)
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-main" class="flex-1 flex flex-col overflow-hidden" style="display: none;">
+            
+            <header class="bg-white border-b-2 border-amber-100 px-4 py-2 flex justify-between items-center shadow-sm z-10">
+                <div class="flex items-center gap-4">
+                    <img src="https://img2.pic.in.th/c9385d00-8601-413b-8fb4-4b7d38eb630d.md.png" alt="Logo" class="max-h-10 object-contain cursor-pointer">
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <div class="flex gap-3 text-right">
+                        <div class="bg-emerald-50 border-2 border-emerald-200 px-3 py-0.5 rounded-xl">
+                            <div class="text-[10px] font-bold text-emerald-600">💰 เบี้ย (ใช้ซื้อของ)</div>
+                            <div id="wallet-spendable" class="text-base font-bold text-emerald-700 leading-tight">0</div>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-amber-200 px-3 py-0.5 rounded-xl">
+                            <div class="text-[10px] font-bold text-amber-600">✨ เบี้ยสะสม (ยศ)</div>
+                            <div id="wallet-accumulated" class="text-base font-bold text-amber-700 leading-tight">0</div>
+                        </div>
+                    </div>
+                    
+                    <div onclick="openProfile(gameState.user.uid)" class="flex items-center gap-2 bg-gray-50 p-1.5 rounded-2xl border-2 border-gray-200 cursor-pointer hover:bg-gray-100 transition shadow-sm pr-3">
+                        <img id="main-avatar" src="" class="w-9 h-9 rounded-full object-cover border-2 border-amber-300">
+                        <div class="text-left hidden sm:block pr-1">
+                            <div class="flex flex-col">
+                                <span id="main-user-title"></span>
+                                <span id="main-user-name" class="text-gray-900 text-sm font-bold leading-tight"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 flex overflow-hidden">
+                
+                <aside class="w-64 bg-white p-3 flex flex-col gap-4 border-r-2 border-amber-100 custom-scroll overflow-y-auto">
+                    <div>
+                        <h2 class="text-[11px] font-bold text-amber-700 uppercase px-1 mb-2 tracking-wider">📍 เขตสถานที่พระนคร</h2>
+                        <div class="flex flex-col gap-1" id="room-list-container">
+                            <button onclick="switchRoom('ทำงาน ROLE')" id="room-btn-work" class="w-full text-left px-3 py-2.5 rounded-xl bg-amber-950 text-amber-100 text-sm font-bold border-l-4 border-amber-500 mb-1">🌾 ห้องทำงาน (รับเบี้ย)</button>
+                            <button onclick="switchRoom('วัด')" id="room-btn-temple" class="w-full text-left px-3 py-2.5 rounded-xl text-gray-700 text-sm hover:bg-[#F3E9DD] transition mb-1">🙏 วัด (คุยเล่น)</button>
+                            <button onclick="switchRoom('ย่านการค้าริมน้ำ')" id="room-btn-market" class="w-full text-left px-3 py-2.5 rounded-xl text-gray-700 text-sm hover:bg-[#F3E9DD] transition mb-1">🛍️ ย่านการค้าริมน้ำ (คุยเล่น)</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto bg-[#F3E9DD] p-3 rounded-xl border border-amber-200">
+                        <div class="flex justify-between items-center mb-1.5 text-[11px]">
+                            <span class="text-stone-600 font-bold">การงานวันนี้:</span>
+                            <span id="work-count-text" class="text-amber-700 font-bold">0 / 3</span>
+                        </div>
+                        <div class="w-full bg-stone-300 h-1.5 rounded-full overflow-hidden mb-2">
+                            <div id="work-progress-bar" class="bg-amber-500 h-full w-0 transition-all"></div>
+                        </div>
+                        <p class="text-[10px] text-stone-500 font-medium leading-tight">หมายเหตุ: พิมพ์บรรยายในห้องทำงานเกิน 20 อักษรเพื่อสะสมงาน (รับเบี้ยสะสมและเบี้ยใช้งาน)</p>
+                    </div>
+                </aside>
+
+                <main class="flex-1 flex flex-col bg-[#FDF8EE] overflow-hidden relative">
+                    
+                    <div class="flex gap-2 p-1.5 bg-white border-b-2 border-amber-100 shadow-sm">
+                        <button onclick="toggleShopPopup(true)" class="flex-1 relative rounded-lg overflow-hidden border border-amber-300 hover:border-amber-500 transition group h-8 bg-gray-100">
+                            <img src="https://img2.pic.in.th/Gemini_Generated_Image_krmdzxkrmdzxkrmd.md.png" class="w-full h-full object-cover object-center opacity-80 group-hover:opacity-100 transition">
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition">
+                                <span class="text-white font-bold text-xs drop-shadow-md">🛒 ตลาดหลวง</span>
+                            </div>
+                        </button>
+                        <button onclick="toggleRankPopup(true)" class="flex-1 relative rounded-lg overflow-hidden border border-amber-300 hover:border-amber-500 transition group h-8 bg-gray-100">
+                            <img src="https://img1.pic.in.th/images/Gemini_Generated_Image_ida7zpida7zpida7.md.png" class="w-full h-full object-cover object-center opacity-80 group-hover:opacity-100 transition">
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition">
+                                <span class="text-white font-bold text-xs drop-shadow-md">👑 ยศถาบรรดาศักดิ์</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="bg-[#F3E9DD]/50 px-5 py-2 border-b border-[#E6D5B8] flex justify-between items-center text-sm shadow-inner">
+                        <div>
+                            <h3 id="current-room-title" class="text-base font-bold text-stone-900 font-header">🌾 ห้อง [ทำงาน ROLE]</h3>
+                        </div>
+                    </div>
+
+                    <div id="chat-log" class="flex-1 p-5 overflow-y-auto flex flex-col gap-4 custom-scroll chat-text-large">
+                        </div>
+
+                    <div class="p-4 bg-white border-t border-amber-100 chat-text-large">
+                        <form onsubmit="handleSendRoleplay(event)" class="flex gap-2.5">
+                            <input type="text" id="chat-input" placeholder="พิมพ์บรรยายโรลเพลย์ที่นี่..." required autocomplete="off"
+                                class="flex-1 bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-gray-800 focus:outline-none focus:border-amber-500 transition">
+                            <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 py-2.5 rounded-xl transition shadow-md">
+                                ส่งคำรณ
+                            </button>
+                        </form>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <div id="popup-shop" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm transition-opacity">
+        <div class="popup-container max-w-4xl w-full">
+            <div class="popup-header">
+                <h3 class="text-xl font-bold font-header text-amber-800">🛍️ คลังเครื่องรางตลาดหลวง</h3>
+                <button onclick="toggleShopPopup(false)" class="text-gray-400 hover:text-red-500 text-5xl font-mono leading-none transition-colors">&times;</button>
+            </div>
+            
+            <div class="popup-body chat-text-large">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-[#FDF8EE] p-4 rounded-xl border-2 border-amber-200 flex flex-col justify-between text-center">
+                        <div>
+                            <img src="https://img1.pic.in.th/images/Gemini_Generated_Image_1ewnih1ewnih1ewn.th.png" class="h-20 w-20 object-cover rounded-xl border-2 border-amber-300 mx-auto mb-2 shadow-sm">
+                            <h4 class="font-bold text-amber-900 mt-1">พรี่ชาวีสูท</h4>
+                            <p class="text-gray-700 text-sm mt-1 leading-snug">หากมีครอบครองสามารถใช้เพื่อเข้างานอีเว้นต์ที่ยศถาสูงจัดงานได้ 1 ครั้ง</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-amber-200 flex items-center justify-between">
+                            <span class="font-bold text-emerald-600">50 เบี้ย</span>
+                            <button onclick="buyShopItem('suit', 50)" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-1.5 rounded-lg text-sm transition">แลกซื้อ</button>
+                        </div>
+                    </div>
+                    <div class="bg-[#FDF8EE] p-4 rounded-xl border-2 border-amber-200 flex flex-col justify-between text-center">
+                        <div>
+                            <img src="https://img1.pic.in.th/images/Gemini_Generated_Image_rb6p6drb6p6drb6p.th.png" class="h-20 w-20 object-cover rounded-xl border-2 border-amber-300 mx-auto mb-2 shadow-sm">
+                            <h4 class="font-bold text-amber-900 mt-1">ปากกาจารึกสกุล</h4>
+                            <p class="text-gray-700 text-sm mt-1 leading-snug">สามารถใช้ในการจัดตั้งนามสกุลของตัวเองได้ 1 ครั้ง</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-amber-200 flex items-center justify-between">
+                            <span class="font-bold text-emerald-600">50 เบี้ย</span>
+                            <button onclick="buyShopItem('pen', 50)" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-1.5 rounded-lg text-sm transition">แลกซื้อ</button>
+                        </div>
+                    </div>
+                    <div class="bg-[#FDF8EE] p-4 rounded-xl border-2 border-amber-200 flex flex-col justify-between text-center">
+                        <div>
+                            <img src="https://img1.pic.in.th/images/Gemini_Generated_Image_zf5od6zf5od6zf5o.th.png" class="h-20 w-20 object-cover rounded-xl border-2 border-amber-300 mx-auto mb-2 shadow-sm">
+                            <h4 class="font-bold text-amber-900 mt-1">สร้อยต้องมนต์เสน่ห์แม่มด</h4>
+                            <p class="text-gray-700 text-sm mt-1 leading-snug">มีโอกาสได้รับ +1 เพิ่มเติมจากการทำงาน และมีโอกาสที่จะไม่ได้อะไรเลย</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-amber-200 flex items-center justify-between">
+                            <span class="font-bold text-emerald-600">100 เบี้ย</span>
+                            <button onclick="buyShopItem('necklace', 100)" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-1.5 rounded-lg text-sm transition">แลกซื้อ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="popup-rank" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm transition-opacity">
+        <div class="popup-container max-w-lg w-full">
+            <div class="popup-header">
+                <h3 class="text-xl font-bold font-header text-amber-800">👑 ลำดับยศถาบรรดาศักดิ์</h3>
+                <button onclick="toggleRankPopup(false)" class="text-gray-400 hover:text-red-500 text-5xl font-mono leading-none transition-colors">&times;</button>
+            </div>
+            
+            <div class="popup-body">
+                <div class="space-y-3 custom-scroll overflow-y-auto" id="rank-list-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="popup-user-profile" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm transition-opacity">
+        <div class="bg-white p-7 rounded-3xl border-4 border-[#F0C987] max-w-sm w-full text-center shadow-2xl relative chat-text-large">
+            <button onclick="closeUserProfile()" class="absolute top-3 right-5 text-gray-400 hover:text-red-500 text-5xl font-mono leading-none transition-colors">&times;</button>
+            
+            <img id="prof-avatar" src="" class="w-24 h-24 rounded-full object-cover mx-auto border-4 border-amber-400 mb-3 shadow-lg">
+            <h3 class="text-xl font-bold flex flex-col items-center justify-center gap-1">
+                <span id="prof-title-badge" class="mb-1 text-sm"></span>
+                <span id="prof-name" class="text-gray-900 font-bold"></span>
+            </h3>
+            <p id="prof-surname" class="text-amber-700 font-bold mt-1 text-sm"></p>
+            <p id="prof-bio" class="text-gray-700 bg-gray-50 border-2 border-gray-100 p-3 rounded-xl mt-3 text-center italic text-sm"></p>
+            
+            <div class="grid grid-cols-2 gap-3 mt-4 bg-[#FDF8EE] p-3 rounded-2xl border border-gold-soft">
+                <div>
+                    <span class="text-gray-600 block text-[11px] font-bold">เบี้ย (ซื้อของ)</span>
+                    <span id="prof-spendable" class="text-emerald-700 font-bold font-mono">0</span>
+                </div>
+                <div>
+                    <span class="text-gray-600 block text-[11px] font-bold">เบี้ยสะสม (เลื่อนยศ)</span>
+                    <span id="prof-accumulated" class="text-amber-700 font-bold font-mono">0</span>
+                </div>
+            </div>
+
+            <div id="prof-inventory-status" class="mt-4 bg-gray-50 rounded-xl p-2 border border-gray-200 text-xs text-gray-600 hidden flex flex-col gap-1">
+                </div>
+        </div>
+    </div>
+
+    <div id="toast-bar" class="fixed bottom-6 right-6 bg-amber-500 text-white font-semibold text-sm px-5 py-3 rounded-2xl shadow-2xl transition-all transform translate-x-96 opacity-0 z-50">
+        <span id="toast-text-msg">🔔 แจ้งเตือนข้อความ</span>
+    </div>
+
+    <script>
+        const RANK_DATABASE = [
+            { id: 12, title: "เจ้าพระยา", threshold: 4000, maxWork: 14, color: "rank-12", effect: "effect-sparkle", icon: "👑" },
+            { id: 11, title: "พระยา", threshold: 2800, maxWork: 13, color: "rank-11", effect: "effect-sparkle", icon: "🎖" },
+            { id: 10, title: "พระ", threshold: 1900, maxWork: 12, color: "rank-10", effect: "effect-sparkle", icon: "🏅" },
+            { id: 9,  title: "หลวง", threshold: 1300, maxWork: 11, color: "rank-9",  effect: "effect-sparkle", icon: "🎗" },
+            { id: 8,  title: "ขุน", threshold: 900,  maxWork: 10, color: "rank-8",  effect: "effect-shimmer", icon: "⚔️" },
+            { id: 7,  title: "หมื่น", threshold: 600,  maxWork: 9,  color: "rank-7",  effect: "effect-shimmer", icon: "🛡" },
+            { id: 6,  title: "พัน", threshold: 380,  maxWork: 8,  color: "rank-6",  effect: "effect-shimmer", icon: "🏹" },
+            { id: 5,  title: "นาย", threshold: 220,  maxWork: 7,  color: "rank-5",  effect: "effect-shimmer", icon: "📜" },
+            { id: 4,  title: "กำนัน", threshold: 120,  maxWork: 6,  color: "rank-4",  effect: "effect-shimmer", icon: "🏘" },
+            { id: 3,  title: "หัวหน้าหมู่บ้าน", threshold: 60, maxWork: 5, color: "rank-3", effect: "effect-shimmer", icon: "🌾" },
+            { id: 2,  title: "ไพร่", threshold: 25,  maxWork: 4,  color: "rank-2",  effect: "effect-shimmer", icon: "👨‍🌾" },
+            { id: 1,  title: "ชาวบ้าน", threshold: 0,   maxWork: 3,  color: "rank-1",  effect: "effect-shimmer", icon: "🏠" }
+        ];
+
+        const chatMessages = { 'ทำงาน ROLE': [], 'วัด': [], 'ย่านการค้าริมน้ำ': [] };
+
+        let gameState = {
+            user: { 
+                uid: "Maiden", name: "ไอ้มั่น", surname: "", avatar: "https://placehold.co/100/3d2519/f4eae1?text=M", 
+                bio: "บ่าวขยันขันแข็ง", spendableBia: 150, accumulatedBia: 0, maxDailyWork: 3, currentRankId: 1,
+                hasSuit: false, hasNecklace: false
+            },
+            currentRoom: "ทำงาน ROLE", todayWorkCount: 0, targetProfileUid: ""
+        };
+
+        let staticDatabase = {
+            "Admin_Ayothaya": { uid: "Admin_Ayothaya", name: "หมื่นขุนแผน", surname: "ณ อโยธยา", avatar: "https://placehold.co/100/3d1a11/fff", bio: "แอดมินสลักพระราชวัง", spendableBia: 9999, accumulatedBia: 5000, currentRankId: 11, hasSuit: true, hasNecklace: false }
+        };
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('avatar-preview').src = e.target.result;
+                    document.getElementById('avatar-preview').classList.remove('hidden');
+                    gameState.user.avatar = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function submitRegistration() {
+            gameState.user.name = document.getElementById('reg-name').value.trim() || "ไอ้มั่น";
+            gameState.user.bio = document.getElementById('reg-bio').value.trim() || "บ่าวขยันขันแข็ง";
+            nextScreen('screen-register', 'screen-pending');
+        }
+
+        function approvePlayer() {
+            document.getElementById('main-avatar').src = gameState.user.avatar;
+            document.getElementById('main-user-name').innerText = gameState.user.name;
+            recalculateAndRefreshRankPerks();
+            refreshCurrencyDisplay();
+            buildRankList();
+            renderChatHistory();
+            nextScreen('screen-pending', 'screen-main');
+            fireToastAlert("🎉 หมื่นขุนแผนอนุมัติเข้าเมืองสำเร็จ!");
+        }
+
+        function recalculateAndRefreshRankPerks() {
+            let earnedRank = RANK_DATABASE[RANK_DATABASE.length - 1]; 
+            for (let i = 0; i < RANK_DATABASE.length; i++) {
+                if (gameState.user.accumulatedBia >= RANK_DATABASE[i].threshold) {
+                    earnedRank = RANK_DATABASE[i]; break;
+                }
+            }
+            gameState.user.currentRankId = earnedRank.id;
+            gameState.user.maxDailyWork = earnedRank.maxWork;
+
+            const titleBox = document.getElementById('main-user-title');
+            titleBox.innerText = `[${earnedRank.icon} ${earnedRank.title}] `;
+            titleBox.className = `text-[11px] font-bold text-clip-gradient ${earnedRank.color} ${earnedRank.effect}`;
+        }
+
+        function refreshCurrencyDisplay() {
+            document.getElementById('wallet-spendable').innerText = gameState.user.spendableBia.toLocaleString();
+            document.getElementById('wallet-accumulated').innerText = gameState.user.accumulatedBia.toLocaleString();
+            document.getElementById('work-count-text').innerText = `${gameState.todayWorkCount} / ${gameState.user.maxDailyWork}`;
+            document.getElementById('work-progress-bar').style.width = `${Math.min((gameState.todayWorkCount / gameState.user.maxDailyWork) * 100, 100)}%`;
+        }
+
+        function renderChatHistory() {
+            const chatLogContainer = document.getElementById('chat-log');
+            chatLogContainer.innerHTML = ''; 
+            const currentRoomMessages = chatMessages[gameState.currentRoom];
+            if (!currentRoomMessages) return;
+
+            currentRoomMessages.forEach(msg => {
+                let pData = (msg.uid === gameState.user.uid) ? gameState.user : staticDatabase[msg.uid];
+                if(!pData) return;
+                
+                const rankInfo = RANK_DATABASE.find(r => r.id === pData.currentRankId) || RANK_DATABASE[RANK_DATABASE.length - 1];
+                const alignment = (msg.uid === gameState.user.uid) ? 'ml-auto flex-row-reverse text-right' : '';
+                const bubbleColor = (msg.uid === gameState.user.uid) ? 'bg-amber-100 rounded-tr-none border-amber-200' : 'bg-white rounded-tl-none border-gray-200';
+                let surnameStr = pData.surname ? `<span class="text-[11px] text-amber-700 block font-bold">ตระกูล: ณ ${escapeHtml(pData.surname)}</span>` : '';
+
+                const chatHtml = `
+                    <div class="flex items-start gap-3 max-w-[80%] ${alignment}">
+                        <img src="${pData.avatar}" class="w-10 h-10 rounded-full object-cover border-2 border-amber-300 shadow cursor-pointer" onclick="openProfile('${msg.uid}')">
+                        <div class="${bubbleColor} p-3 rounded-2xl border-2 shadow-sm">
+                            <div class="flex items-baseline gap-2 justify-end mb-1">
+                                <span class="text-clip-gradient ${rankInfo.color} ${rankInfo.effect} text-xs font-bold">[${rankInfo.title}]</span>
+                                <span class="font-bold text-amber-950 cursor-pointer" onclick="openProfile('${msg.uid}')">${pData.name}</span>
+                            </div>
+                            ${surnameStr}
+                            <p class="text-gray-800 leading-snug mt-1">${escapeHtml(msg.message)}</p>
+                        </div>
+                    </div>
+                `;
+                chatLogContainer.insertAdjacentHTML('beforeend', chatHtml);
+            });
+            chatLogContainer.scrollTop = chatLogContainer.scrollHeight;
+        }
+
+        function handleSendRoleplay(event) {
+            event.preventDefault();
+            const inputElement = document.getElementById('chat-input');
+            const messageRaw = inputElement.value.trim();
+            if (!messageRaw) return;
+
+            if (gameState.currentRoom === "ทำงาน ROLE") {
+                if (messageRaw.length >= 20) {
+                    if (gameState.todayWorkCount < gameState.user.maxDailyWork) {
+                        gameState.todayWorkCount++;
+                        
+                        let earnedBia = 1;
+                        let msgAlert = "🌾 ได้รับ 1 เบี้ยจากการทำงาน";
+                        
+                        if(gameState.user.hasNecklace) {
+                            let rand = Math.random();
+                            if(rand < 0.5) {
+                                earnedBia = 2;
+                                msgAlert = "✨ สร้อยแม่มดทำงาน! ได้รับ 2 เบี้ยจากการทำงาน";
+                            } else {
+                                earnedBia = 0;
+                                msgAlert = "💨 สร้อยแม่มดทำงาน... คุณไม่ได้รับเบี้ยจากการทำงานครั้งนี้!";
+                            }
+                        }
+
+                        if(earnedBia > 0) {
+                            gameState.user.spendableBia += earnedBia;
+                            gameState.user.accumulatedBia += earnedBia;
+                        }
+
+                        recalculateAndRefreshRankPerks();
+                        refreshCurrencyDisplay();
+                        fireToastAlert(msgAlert);
+                    } else { alert("❌ โควตาเต็มแล้ว พักผ่อนเถิด"); }
+                } else { fireToastAlert("⚠️ ความยาวไม่ถึง 20 อักษร ไม่นับเป็นงาน!"); }
+            } 
+            chatMessages[gameState.currentRoom].push({ uid: gameState.user.uid, message: messageRaw });
+            inputElement.value = '';
+            renderChatHistory();
+        }
+
+        function switchRoom(roomName) {
+            gameState.currentRoom = roomName;
+            document.getElementById('current-room-title').innerText = `🌾 ห้อง [${roomName}]`;
+            
+            document.querySelectorAll('#room-list-container button').forEach(btn => {
+                if(btn.id.includes(getRoomBtnSuffix(roomName))) {
+                    btn.className = "w-full text-left px-3 py-2.5 rounded-xl bg-amber-950 text-amber-100 text-sm font-bold border-l-4 border-amber-500 mb-1";
+                } else {
+                    btn.className = "w-full text-left px-3 py-2.5 rounded-xl text-gray-700 text-sm hover:bg-[#F3E9DD] transition mb-1";
+                }
+            });
+            renderChatHistory(); 
+        }
+
+        function getRoomBtnSuffix(roomName) {
+            if(roomName === 'ทำงาน ROLE') return 'work';
+            if(roomName === 'วัด') return 'temple';
+            if(roomName === 'ย่านการค้าริมน้ำ') return 'market';
+            return 'work';
+        }
+
+        function buyShopItem(itemKey, cost) {
+            if (gameState.user.spendableBia < cost) { alert("❌ เบี้ยมีไม่พอ!"); return; }
+            
+            if (itemKey === 'suit') {
+                if(gameState.user.hasSuit) { alert("คุณมีพรี่ชาวีสูทอยู่แล้ว!"); return; }
+                gameState.user.spendableBia -= cost;
+                gameState.user.hasSuit = true;
+                alert(`👔 ซื้อพรี่ชาวีสูทสำเร็จ! เตรียมตัวเข้าร่วมงานอีเวนต์ได้เลย`);
+            } else if (itemKey === 'pen') {
+                if(gameState.user.surname) { alert("คุณจัดตั้งสกุลไปแล้ว!"); return; }
+                let nameInput = prompt("ใช้ปากกาจารึกสกุล\nกรุณากรอกนามสกุลที่คุณต้องการตั้ง:");
+                if (nameInput) {
+                    gameState.user.spendableBia -= cost;
+                    gameState.user.surname = nameInput.trim();
+                    alert(`🦅 สกุล 'ณ ${gameState.user.surname}' ขึ้นทะเบียนสำเร็จแล้ว!`);
+                } else { return; }
+            } else if (itemKey === 'necklace') {
+                if(gameState.user.hasNecklace) { alert("คุณสวมใส่สร้อยต้องมนต์อยู่แล้ว!"); return; }
+                gameState.user.spendableBia -= cost;
+                gameState.user.hasNecklace = true;
+                alert(`🔮 ซื้อสร้อยต้องมนต์เสน่ห์แม่มดสำเร็จ! (การทำงานครั้งต่อไปจะเริ่มสุ่มผลลัพธ์ทันที)`);
+            }
+            refreshCurrencyDisplay();
+        }
+
+        function openProfile(uid) {
+            let pData = (uid === gameState.user.uid) ? gameState.user : staticDatabase[uid];
+            if(!pData) return;
+            gameState.targetProfileUid = uid;
+            
+            document.getElementById('prof-avatar').src = pData.avatar;
+            document.getElementById('prof-name').innerText = pData.name;
+            document.getElementById('prof-surname').innerText = pData.surname ? `ตระกูล: ณ ${pData.surname}` : 'ยังไม่มีนามสกุล';
+            document.getElementById('prof-bio').innerText = pData.bio;
+            document.getElementById('prof-spendable').innerText = pData.spendableBia.toLocaleString();
+            document.getElementById('prof-accumulated').innerText = pData.accumulatedBia.toLocaleString();
+
+            const rankInfo = RANK_DATABASE.find(r => r.id === pData.currentRankId);
+            const badge = document.getElementById('prof-title-badge');
+            badge.innerText = `[${rankInfo.icon} ${rankInfo.title}]`;
+            badge.className = `text-clip-gradient ${rankInfo.color} ${rankInfo.effect} font-bold`;
+
+            const invStatus = document.getElementById('prof-inventory-status');
+            invStatus.innerHTML = '';
+            if(pData.hasSuit || pData.hasNecklace) {
+                invStatus.classList.remove('hidden');
+                if(pData.hasSuit) invStatus.innerHTML += `<span>👔 มีพรี่ชาวีสูท (บัตรผ่านอีเวนต์)</span>`;
+                if(pData.hasNecklace) invStatus.innerHTML += `<span>🔮 สวมสร้อยต้องมนต์แม่มด</span>`;
+            } else {
+                invStatus.classList.add('hidden');
+            }
+
+            document.getElementById('popup-user-profile').classList.remove('hidden');
+        }
+
+        function closeUserProfile() { document.getElementById('popup-user-profile').classList.add('hidden'); }
+
+        function toggleShopPopup(show) { document.getElementById('popup-shop').classList.toggle('hidden', !show); }
+        function toggleRankPopup(show) { document.getElementById('popup-rank').classList.toggle('hidden', !show); }
+
+        function buildRankList() {
+            const listContent = document.getElementById('rank-list-content');
+            listContent.innerHTML = ''; 
+            RANK_DATABASE.forEach(r => {
+                const isUnlocked = gameState.user.accumulatedBia >= r.threshold;
+                const opacity = isUnlocked ? '' : 'opacity-60';
+                
+                listContent.insertAdjacentHTML('beforeend', `
+                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 flex justify-between items-center ${opacity} chat-text-large">
+                        <div>
+                            <span class="text-clip-gradient ${r.color} ${r.effect} font-bold block">${r.icon} ${r.title}</span>
+                            <span class="text-[11px] text-gray-500 block">ปลดล็อกเมื่อเบี้ยสะสมครบ ${r.threshold}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-bold">🎯 งาน ${r.maxWork} ครั้ง/วัน</span>
+                        </div>
+                    </div>
+                `);
+            });
+        }
+
+        function fireToastAlert(msg) {
+            const bar = document.getElementById('toast-bar');
+            document.getElementById('toast-text-msg').innerText = msg;
+            bar.className = "fixed bottom-6 right-6 bg-amber-500 text-white font-semibold text-sm px-5 py-3 rounded-2xl shadow-2xl transition-all transform translate-x-0 opacity-100 z-50";
+            setTimeout(() => {
+                bar.className = "fixed bottom-6 right-6 bg-amber-500 text-white font-semibold text-sm px-5 py-3 rounded-2xl shadow-2xl transition-all transform translate-x-96 opacity-0 z-50";
+            }, 3000);
+        }
+
+        // --- แก้ไขฟังก์ชันการเปลี่ยนหน้าจอเพื่อหลีกเลี่ยงบั๊ก CSS ---
+        function nextScreen(hideId, showId) {
+            document.getElementById(hideId).style.display = 'none';
+            document.getElementById(showId).style.display = 'flex';
+        }
+
+        function escapeHtml(text) { return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    </script>
+</body>
+</html>
